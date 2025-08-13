@@ -1,0 +1,84 @@
+:root {
+  --bg: #f8fafc;
+  --bg-card: #fff;
+  --text: #1e293b;
+  --text-muted: #6b7280;
+  --primary: #667eea;
+  --primary-glow: #a78bfa;
+  --nav-bg: rgba(255,255,255,0.95);
+  --nav-border: #e5e7eb;
+  --input-bg: #f8fafc;
+  --input-border: #d1d5db;
+  --input-focus-border: #667eea;
+  --shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.07);
+  --shadow-hover: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
+  --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --button-primary: #667eea;
+  --button-primary-hover: #5a67d8;
+  --button-text: #ffffff;
+}
+
+html[data-theme="dark"] {
+  --bg: #0f0f23;
+  --bg-card: #1a1a2e;
+  --text: #f3f4f6;
+  --text-muted: #a1a1aa;
+  --primary: #818cf8;
+  --primary-glow: #a78bfa;
+  --nav-bg: rgba(15,15,35,0.95);
+  --nav-border: #2d2d44;
+  --input-bg: #1a1a2e;
+  --input-border: #2d2d44;
+  --input-focus-border: #818cf8;
+  --shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --gradient-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  --button-primary: #4f46e5;
+  --button-primary-hover: #4338ca;
+  --button-text: #ffffff;
+}
+
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Focus styles for accessibility */
+button:focus,
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--nav-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+} 

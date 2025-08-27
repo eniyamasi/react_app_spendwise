@@ -116,14 +116,14 @@ export const DebtList = ({ debtData }) => {
                       color: '#ef4444',
                       margin: '0 0 4px 0'
                     }}>
-                      ₹{debt.remainingBalance.toLocaleString()}
+                      ₹{(debt.remainingBalance ?? debt.remaining_balance ?? 0).toLocaleString()}
                     </p>
                     <p style={{ 
                       fontSize: '14px', 
                       color: 'var(--text-muted)',
                       margin: 0
                     }}>
-                      of ₹{debt.totalAmount.toLocaleString()}
+                      of ₹{(debt.totalAmount ?? debt.total_amount ?? 0).toLocaleString()}
                     </p>
                   </div>
                 </div>

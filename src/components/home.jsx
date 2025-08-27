@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useUserData } from '../supabaseClient';
 import ThemeToggle from './ThemeToggle';
 import { PortfolioSummary } from './portfolio/PortfolioSummary';
 import { PortfolioAllocation } from './portfolio/PortfolioAllocation';
@@ -22,6 +23,7 @@ const navItems = [
   { name: "Suggestions", icon: "💡" },
   { name: "Profile", icon: "👤" },
 ];
+
 
 const mockData = {
   totalPortfolio: 10435450.50,
@@ -112,64 +114,7 @@ const portfolioData = [
 ];
 
 // Debt data
-const debtData = [
-  {
-    id: 1,
-    name: "Student Loan",
-    type: "Student Loan",
-    institution: "Federal Direct",
-    totalAmount: 3750000,
-    remainingBalance: 2375000,
-    interestRate: 4.5,
-    monthlyPayment: 29167,
-    dueDate: "2024-02-15",
-    minimumPayment: 26667,
-    payoffDate: "2030-08-15",
-    priority: "Medium"
-  },
-  {
-    id: 2,
-    name: "Credit Card",
-    type: "Credit Card",
-    institution: "Chase Sapphire",
-    totalAmount: 1000000,
-    remainingBalance: 741500,
-    interestRate: 18.99,
-    monthlyPayment: 23750,
-    dueDate: "2024-02-08",
-    minimumPayment: 14833,
-    payoffDate: "2027-03-12",
-    priority: "High"
-  },
-  {
-    id: 3,
-    name: "Car Loan",
-    type: "Auto Loan",
-    institution: "Toyota Financial",
-    totalAmount: 2083333,
-    remainingBalance: 652500,
-    interestRate: 6.2,
-    monthlyPayment: 17917,
-    dueDate: "2024-02-20",
-    minimumPayment: 17917,
-    payoffDate: "2026-11-20",
-    priority: "Low"
-  },
-  {
-    id: 4,
-    name: "Personal Loan",
-    type: "Personal Loan",
-    institution: "SoFi",
-    totalAmount: 1250000,
-    remainingBalance: 1033333,
-    interestRate: 12.5,
-    monthlyPayment: 35000,
-    dueDate: "2024-02-12",
-    minimumPayment: 31667,
-    payoffDate: "2027-01-12",
-    priority: "High"
-  }
-];
+// ...debtData is now fetched from Supabase using useUserData hook...
 
 // Suggestions data
 const suggestions = [
@@ -264,6 +209,8 @@ const Eye = () => <span style={{ fontSize: '16px' }}>👁️</span>;
 
 function HomePage() {
   const [activeTab, setActiveTab] = useState("dashboard");
+  // Use the custom hook to fetch user data
+  const { investments, debts, metrics, loading } = useUserData();
 
   const renderDashboard = () => (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 16px' }}>
@@ -752,116 +699,131 @@ function HomePage() {
     </div>
   );
 
-  const renderPortfolio = () => (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 16px' }}>
-      {/* Header */}
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '32px'
-      }}>
-        <div>
-          <h1 style={{ 
-            fontSize: '36px', 
-            fontWeight: 'bold', 
-            color: 'var(--text)',
-            margin: '0 0 8px 0'
-          }}>
-            Investment Portfolio
-          </h1>
-          <p style={{ 
-            color: 'var(--text-muted)', 
-            fontSize: '18px',
-            margin: 0
-          }}>
-            Advanced analytics and portfolio management
-          </p>
-        </div>
-        <button style={{
-          background: 'linear-gradient(90deg, var(--button-primary) 0%, var(--button-primary-hover) 100%)',
-          color: 'var(--button-text)',
-          border: 'none',
-          borderRadius: '8px',
-          padding: '12px 24px',
-          fontSize: '14px',
-          fontWeight: '500',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <PlusCircle />
-          Add Investment
-        </button>
-      </div>
+  const renderPortfolio = () => {
+    // Use investments from Supabase
+    const totalInvested = investments.reduce((sum, item) => sum + (item.invested_amount ?? item.invested ?? 0), 0);
+    const totalCurrentValue = investments.reduce((sum, item) => sum + (item.current_value ?? item.currentValue ?? 0), 0);
+    const totalChange = totalCurrentValue - totalInvested;
+    const totalChangePercent = totalInvested ? (totalChange / totalInvested) * 100 : 0;
+    const pieChartData = investments.map((investment, index) => ({
+      name: investment.name,
+      value: investment.current_value ?? investment.currentValue ?? 0,
+      percentage: totalCurrentValue ? (((investment.current_value ?? investment.currentValue ?? 0) / totalCurrentValue) * 100).toFixed(1) : 0,
+      color: `hsl(${(index * 360) / (investments.length || 1)}, 70%, 50%)`
+    }));
 
-      {/* Portfolio Summary */}
-      <div style={{ marginBottom: '32px' }}>
-        <PortfolioSummary
-          totalInvested={totalInvested}
-          totalCurrentValue={totalCurrentValue}
-          totalChange={totalChange}
-          totalChangePercent={totalChangePercent}
-        />
-      </div>
-
-      {/* Portfolio Performance Charts */}
-      <div style={{ marginBottom: '32px' }}>
-        <PortfolioPerformance />
-      </div>
-
-      {/* Portfolio Allocation */}
-      <div style={{ marginBottom: '32px' }}>
-        <PortfolioAllocation data={pieChartData} colors={COLORS} />
-      </div>
-
-      {/* Sector Allocation & Risk Metrics */}
-      <div style={{ marginBottom: '32px' }}>
-        <SectorAllocation />
-      </div>
-
-      {/* Portfolio Breakdown */}
-      <div style={{ marginBottom: '32px' }}>
-        <PortfolioBreakdown investments={portfolioData} totalCurrentValue={totalCurrentValue} />
-      </div>
-
-      {/* Real-time Market Data */}
-      <div style={{ marginBottom: '32px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <h2 style={{ 
-            fontSize: '28px', 
-            fontWeight: 'bold', 
-            color: 'var(--text)',
-            margin: '0 0 8px 0'
-          }}>
-            Real-Time Market Data
-          </h2>
-          <p style={{ 
-            color: 'var(--text-muted)', 
-            fontSize: '18px',
-            margin: 0
-          }}>
-            Live stock and cryptocurrency prices for your watchlist
-          </p>
-        </div>
+    return (
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 16px' }}>
+        {/* Header */}
         <div style={{ 
-          display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', 
-          gap: '32px' 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          marginBottom: '32px'
         }}>
-          <RealTimeStockPrices />
-          <RealTimeCryptoPrices />
+          <div>
+            <h1 style={{ 
+              fontSize: '36px', 
+              fontWeight: 'bold', 
+              color: 'var(--text)',
+              margin: '0 0 8px 0'
+            }}>
+              Investment Portfolio
+            </h1>
+            <p style={{ 
+              color: 'var(--text-muted)', 
+              fontSize: '18px',
+              margin: 0
+            }}>
+              Advanced analytics and portfolio management
+            </p>
+          </div>
+          <button style={{
+            background: 'linear-gradient(90deg, var(--button-primary) 0%, var(--button-primary-hover) 100%)',
+            color: 'var(--button-text)',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '12px 24px',
+            fontSize: '14px',
+            fontWeight: '500',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}>
+            <PlusCircle />
+            Add Investment
+          </button>
+        </div>
+
+        {/* Portfolio Summary */}
+        <div style={{ marginBottom: '32px' }}>
+          <PortfolioSummary
+            totalInvested={totalInvested}
+            totalCurrentValue={totalCurrentValue}
+            totalChange={totalChange}
+            totalChangePercent={totalChangePercent}
+          />
+        </div>
+
+        {/* Portfolio Performance Charts */}
+        <div style={{ marginBottom: '32px' }}>
+          <PortfolioPerformance />
+        </div>
+
+        {/* Portfolio Allocation */}
+        <div style={{ marginBottom: '32px' }}>
+          <PortfolioAllocation data={pieChartData} colors={COLORS} />
+        </div>
+
+        {/* Sector Allocation & Risk Metrics */}
+        <div style={{ marginBottom: '32px' }}>
+          <SectorAllocation />
+        </div>
+
+        {/* Portfolio Breakdown */}
+        <div style={{ marginBottom: '32px' }}>
+          <PortfolioBreakdown investments={investments} totalCurrentValue={totalCurrentValue} />
+        </div>
+
+        {/* Real-time Market Data */}
+        <div style={{ marginBottom: '32px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+            <h2 style={{ 
+              fontSize: '28px', 
+              fontWeight: 'bold', 
+              color: 'var(--text)',
+              margin: '0 0 8px 0'
+            }}>
+              Real-Time Market Data
+            </h2>
+            <p style={{ 
+              color: 'var(--text-muted)', 
+              fontSize: '18px',
+              margin: 0
+            }}>
+              Live stock and cryptocurrency prices for your watchlist
+            </p>
+          </div>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', 
+            gap: '32px' 
+          }}>
+            <RealTimeStockPrices />
+            <RealTimeCryptoPrices />
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderDebts = () => {
-    const totalDebt = debtData.reduce((sum, debt) => sum + debt.remainingBalance, 0);
-    const totalMonthlyPayments = debtData.reduce((sum, debt) => sum + debt.monthlyPayment, 0);
-    const highPriorityCount = debtData.filter(debt => debt.priority === "High").length;
-    const avgInterestRate = debtData.reduce((sum, debt) => sum + debt.interestRate, 0) / debtData.length;
+    // Use debts from Supabase
+    const totalDebt = debts.reduce((sum, debt) => sum + (debt.remaining_balance || 0), 0);
+    const totalMonthlyPayments = debts.reduce((sum, debt) => sum + (debt.monthly_payment || 0), 0);
+    const highPriorityCount = debts.filter(debt => debt.priority === "High").length;
+    const avgInterestRate = debts.length > 0 ? debts.reduce((sum, debt) => sum + (debt.interest_rate || 0), 0) / debts.length : 0;
 
     return (
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 16px' }}>
@@ -919,12 +881,12 @@ function HomePage() {
 
         {/* Debt List */}
         <div style={{ marginBottom: '32px' }}>
-          <DebtList debtData={debtData} />
+          <DebtList debtData={debts} />
         </div>
 
         {/* Debt Strategy */}
         <div style={{ marginBottom: '32px' }}>
-          <DebtStrategy debtData={debtData} totalMonthlyPayments={totalMonthlyPayments} />
+          <DebtStrategy debtData={debts} totalMonthlyPayments={totalMonthlyPayments} />
         </div>
       </div>
     );

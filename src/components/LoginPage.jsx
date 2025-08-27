@@ -22,9 +22,29 @@ function LoginPage() {
       if (error) setError(error.message);
       else setMessage('Signup successful! Please check your email to confirm.');
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error, data } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setError(error.message);
-      else navigate('/home');
+      else {
+        // Get user id
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError || !userData?.user) {
+          setError('User not found.');
+          setLoading(false);
+          return;
+        }
+        const user_id = userData.user.id;
+        // Check onboarding status
+        const { data: profileData, error: profileError } = await supabase
+          .from('user_profiles')
+          .select('onboarding_completed')
+          .eq('user_id', user_id)
+          .single();
+        if (profileError || !profileData || !profileData.onboarding_completed) {
+          navigate('/onboarding');
+        } else {
+          navigate('/home');
+        }
+      }
     }
     setLoading(false);
   };

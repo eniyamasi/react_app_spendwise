@@ -87,7 +87,7 @@ export const DebtStrategy = ({ debtData, totalMonthlyPayments }) => {
                                           index === 1 ? 'rgba(245, 158, 11, 0.3)' : 'rgba(107, 114, 128, 0.3)'}`,
                     color: index === 0 ? '#ef4444' : index === 1 ? '#f59e0b' : 'var(--text-muted)'
                   }}>
-                    ₹{debt.remainingBalance.toLocaleString()}
+                    ₹{(debt.remainingBalance ?? debt.remaining_balance ?? 0).toLocaleString()}
                   </span>
                 </div>
               ))}
@@ -123,7 +123,7 @@ export const DebtStrategy = ({ debtData, totalMonthlyPayments }) => {
               }}>
                 <span style={{ color: 'var(--text)' }}>Total Monthly Payments</span>
                 <span style={{ fontWeight: '600', color: 'var(--text)' }}>
-                  ₹{totalMonthlyPayments.toLocaleString()}
+                  ₹{(totalMonthlyPayments ?? 0).toLocaleString()}
                 </span>
               </div>
               <div style={{
@@ -136,7 +136,7 @@ export const DebtStrategy = ({ debtData, totalMonthlyPayments }) => {
               }}>
                 <span style={{ color: 'var(--text)' }}>Interest Portion</span>
                 <span style={{ fontWeight: '600', color: '#ef4444' }}>
-                  ₹{Math.round(monthlyInterest).toLocaleString()}
+                  ₹{(Math.round(monthlyInterest) ?? 0).toLocaleString()}
                 </span>
               </div>
               <div style={{
@@ -149,7 +149,7 @@ export const DebtStrategy = ({ debtData, totalMonthlyPayments }) => {
               }}>
                 <span style={{ color: 'var(--text)' }}>Principal Portion</span>
                 <span style={{ fontWeight: '600', color: '#22c55e' }}>
-                  ₹{Math.round(monthlyPrincipal).toLocaleString()}
+                  ₹{(Math.round(monthlyPrincipal) ?? 0).toLocaleString()}
                 </span>
               </div>
             </div>

@@ -24,12 +24,21 @@ export const PortfolioBreakdown = ({ investments, totalCurrentValue }) => {
       </div>
       <div style={{ padding: '24px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {investments.map((investment) => {
-            const percentage = ((investment.currentValue / totalCurrentValue) * 100).toFixed(1);
-            const isPositive = investment.change >= 0;
-            
+          {investments.map((investment, idx) => {
+            const currentValue = investment.currentValue ?? investment.current_value ?? 0;
+            const invested = investment.invested ?? investment.invested_amount ?? 0;
+            const percentage = totalCurrentValue ? ((currentValue / totalCurrentValue) * 100).toFixed(1) : '0.0';
+            const shares = investment.shares ?? investment.units ?? 0;
+            const type = investment.type ?? investment.asset_type ?? '';
+            const platform = investment.platform ?? investment.broker ?? '';
+            const purchaseDate = investment.purchaseDate ?? investment.purchase_date ?? null;
+            const change = investment.change ?? investment.change_percent ?? ((currentValue - invested) / (invested || 1) * 100).toFixed(2);
+            const changeAmount = investment.changeAmount ?? investment.change_amount ?? (currentValue - invested);
+            const isPositive = Number(change) >= 0;
+            const id = investment.id ?? investment.symbol ?? idx;
+
             return (
-              <div key={investment.id} style={{
+              <div key={id} style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -57,7 +66,7 @@ export const PortfolioBreakdown = ({ investments, totalCurrentValue }) => {
                       fontSize: '16px',
                       fontWeight: 'bold'
                     }}>
-                      {investment.symbol}
+                      {investment.symbol ?? investment.name?.[0] ?? '?'}
                     </div>
                     <div>
                       <h4 style={{
@@ -66,14 +75,14 @@ export const PortfolioBreakdown = ({ investments, totalCurrentValue }) => {
                         margin: '0 0 4px 0',
                         fontSize: '16px'
                       }}>
-                        {investment.name}
+                        {investment.name ?? investment.symbol ?? 'Unknown'}
                       </h4>
                       <p style={{
                         fontSize: '12px',
                         color: 'var(--text-muted)',
                         margin: 0
                       }}>
-                        {investment.type} • {investment.platform}
+                        {type} {platform ? `• ${platform}` : ''}
                       </p>
                     </div>
                   </div>
@@ -81,11 +90,11 @@ export const PortfolioBreakdown = ({ investments, totalCurrentValue }) => {
                     fontSize: '12px',
                     color: 'var(--text-muted)'
                   }}>
-                    {investment.shares} {investment.type === 'Stock' || investment.type === 'ETF' ? 'shares' : 'units'} • 
-                    Purchased: {new Date(investment.purchaseDate).toLocaleDateString()}
+                    {shares} {(type === 'Stock' || type === 'ETF') ? 'shares' : 'units'} •
+                    Purchased: {purchaseDate ? new Date(purchaseDate).toLocaleDateString() : 'N/A'}
                   </div>
                 </div>
-                
+
                 <div style={{ textAlign: 'right' }}>
                   <div style={{
                     fontSize: '18px',
@@ -93,7 +102,7 @@ export const PortfolioBreakdown = ({ investments, totalCurrentValue }) => {
                     color: 'var(--text)',
                     marginBottom: '4px'
                   }}>
-                    ₹{investment.currentValue.toLocaleString()}
+                    ₹{Number(currentValue).toLocaleString()}
                   </div>
                   <div style={{
                     fontSize: '14px',
@@ -107,7 +116,7 @@ export const PortfolioBreakdown = ({ investments, totalCurrentValue }) => {
                     color: isPositive ? '#22c55e' : '#ef4444',
                     fontWeight: '500'
                   }}>
-                    {isPositive ? '+' : ''}{investment.change}% ({isPositive ? '+' : ''}₹{investment.changeAmount.toLocaleString()})
+                    {isPositive ? '+' : ''}{change}% ({isPositive ? '+' : ''}₹{Number(changeAmount).toLocaleString()})
                   </div>
                 </div>
               </div>
